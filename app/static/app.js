@@ -62,11 +62,10 @@ async function sendCommand(command, value, extra = {}) {
     // Reflect the acknowledged configuration, including a unit derived from a sample.
     if (command === "sample_unit") $("unit").dataset.dirty = "false";
     if (command === "unit") $("unit").dataset.dirty = "false";
-    if (command === "minimum") $("minimum").dataset.dirty = "false";
     if (command === "prepare") {
       chosenMaterial = null;
       historyMaterial = "";
-      $("unit").dataset.dirty = $("minimum").dataset.dirty = "false";
+      $("unit").dataset.dirty = "false";
     }
     await refresh();
   } catch (error) {
@@ -150,31 +149,25 @@ function render(data) {
     $("stock-status").className = `pill ${style}`;
     $("stock-hint").textContent = hint;
     $("stability").textContent = online ? "Leitura recebida" : "Leitura não disponível";
-    $("minimum-label").textContent = `${format(settings.minimum)} peças`;
     $("unit-label").textContent = flow.unit_ready ? `${format(settings.unit_g, 3)} g` : "A definir";
     $("net").textContent = online ? format(reading.net_g, 1) : "—";
     $("gross").textContent = online ? gram(reading.gross_g) : "—";
     $("tare").textContent = gram(reading.tare_g);
-    $("stock-meter").max = Math.max(settings.minimum * 2, quantity || 0, 1);
-    $("stock-meter").value = quantity || 0;
     $("virtual-led").classList.toggle("on", online && reading.alert === true);
     $("virtual-led").setAttribute("aria-label", online && reading.alert ? "LED de alerta aceso" : "LED de alerta desligado");
     inputValue("unit", flow.material.unit_g == null ? "" : Number(flow.material.unit_g.toFixed(6)));
-    inputValue("minimum", settings.minimum);
     $("calibration-status").textContent = settings.calibrated ? "Escala calibrada com massa de referência." : "Escala nominal, sem calibração de referência.";
   } else {
-    for (const id of ["quantity", "net", "gross", "tare", "unit-label", "minimum-label"]) $(id).textContent = "—";
+    for (const id of ["quantity", "net", "gross", "tare", "unit-label"]) $(id).textContent = "—";
     $("stock-status").textContent = "Aguardando leitura";
     $("stock-status").className = "pill neutral";
     $("stability").textContent = "Leitura não disponível";
     $("stock-hint").textContent = mqttMode ? "Inicie a simulação no Wokwi e aguarde uma leitura recente." : "Aguarde uma leitura estável para confirmar o estoque.";
-    $("stock-meter").value = 0;
     $("virtual-led").classList.remove("on");
     $("virtual-led").setAttribute("aria-label", "LED sem leitura disponível");
   }
-  renderAutonomy(data.autonomy);
   renderHistory(data.events);
-  drawChart(data.readings, reading?.settings.minimum || 0);
+  drawChart(data.readings);
   controls();
 }
 
@@ -203,26 +196,6 @@ function renderMaterials(materials, flow) {
   $("prepare-button").textContent = flow.ready && (!chosenMaterial || chosenMaterial === flow.material.id) ? "Preparar nova contagem" : "Preparar contagem";
 }
 
-function renderAutonomy(autonomy) {
-  const hours = format(autonomy.observed_seconds / 3600, 1);
-  const observed = `${hours} h acompanhadas nos últimos ${autonomy.window_days} dias corridos.`;
-  const messages = {
-    forecast: `${format(autonomy.days, 1)} dias`,
-    no_consumption: "Sem consumo registrado",
-    insufficient_data: "Dados insuficientes",
-    unavailable: "Aguardando leitura válida",
-    preparing: "Preparação da contagem",
-  };
-  $("autonomy").textContent = messages[autonomy.status] || "Dados insuficientes";
-  $("consumed").textContent = format(autonomy.consumed_pieces);
-  let detail = `Mínimo de ${autonomy.minimum_hours} h acompanhadas. ${observed}`;
-  if (autonomy.status === "forecast") detail = `${format(autonomy.daily_consumption, 1)} peças/dia. ${observed} Estimativa se o consumo médio se mantiver.`;
-  if (autonomy.status === "no_consumption") detail = `${observed} Ainda não há retiradas para calcular a previsão.`;
-  if (autonomy.status === "unavailable") detail = `A previsão fica suspensa até receber uma leitura conectada e estável com o recipiente. ${observed}`;
-  if (autonomy.status === "preparing") detail = "O acompanhamento do consumo começa ao iniciar o monitoramento do lote.";
-  $("autonomy-detail").textContent = detail;
-}
-
 function renderHistory(events, target = "events", example = false) {
   const body = $(target);
   body.replaceChildren();
@@ -249,8 +222,6 @@ function renderHistory(events, target = "events", example = false) {
   }
 }
 
-let exampleLoaded = false;
-let exampleLoading = false;
 let adminView = localStorage.getItem("stockweight-admin-view") === "true";
 
 function updateAdminView() {
@@ -267,33 +238,7 @@ $("admin-toggle").addEventListener("click", () => {
 });
 updateAdminView();
 
-$("autonomy-example").addEventListener("toggle", async () => {
-  if (!$("autonomy-example").open || exampleLoaded || exampleLoading) return;
-  exampleLoading = true;
-  $("example-loading").hidden = false;
-  $("example-error").hidden = true;
-  try {
-    const data = await request("/api/autonomy/example");
-    const autonomy = data.autonomy;
-    $("example-stock").textContent = `${format(data.quantity)} peças`;
-    $("example-period").textContent = `${format(autonomy.observed_days)} dias`;
-    $("example-consumed").textContent = `${format(autonomy.consumed_pieces)} peças`;
-    $("example-rate").textContent = `${format(autonomy.daily_consumption, 1)} peças/dia`;
-    $("example-days").textContent = `${format(autonomy.days, 1)} dias`;
-    $("example-formula").textContent = `${format(autonomy.consumed_pieces)} peças ÷ ${format(autonomy.observed_days)} dias = ${format(autonomy.daily_consumption, 1)} peças/dia. ${format(data.quantity)} peças ÷ ${format(autonomy.daily_consumption, 1)} peças/dia = ${format(autonomy.days, 1)} dias de autonomia.`;
-    renderHistory(data.events, "example-events", true);
-    $("example-content").hidden = false;
-    exampleLoaded = true;
-  } catch (error) {
-    $("example-error").textContent = "Não foi possível carregar o exemplo. Feche e abra esta seção para tentar novamente.";
-    $("example-error").hidden = false;
-  } finally {
-    $("example-loading").hidden = true;
-    exampleLoading = false;
-  }
-});
-
-function drawChart(readings, minimum) {
+function drawChart(readings) {
   const canvas = $("stock-chart");
   const rectangle = canvas.getBoundingClientRect();
   const width = rectangle.width, height = rectangle.height;
@@ -308,7 +253,7 @@ function drawChart(readings, minimum) {
   const stable = readings.filter((point) => point.stable && point.quantity != null);
   $("chart-empty").hidden = stable.length < 2;
   const left = 40, right = width - 16, top = 12, bottom = height - 24;
-  const maximum = Math.max(20, Math.ceil(Math.max(minimum, ...stable.map((p) => p.quantity)) / 20) * 20);
+  const maximum = Math.max(20, Math.ceil(Math.max(...stable.map((p) => p.quantity), 0) / 20) * 20);
   const y = (value) => bottom - value / maximum * (bottom - top);
   context.font = "11px system-ui";
   for (let step = 0; step <= 2; step++) {
@@ -321,9 +266,7 @@ function drawChart(readings, minimum) {
   const firstTime = Date.parse(readings[0].received_at);
   const duration = Math.max(1000, Date.parse(readings.at(-1).received_at) - firstTime);
   const x = (point) => left + (Date.parse(point.received_at) - firstTime) / duration * (right - left);
-  context.setLineDash([4, 4]); context.strokeStyle = colors.getPropertyValue("--chart-limit").trim();
-  context.beginPath(); context.moveTo(left, y(minimum)); context.lineTo(right, y(minimum)); context.stroke();
-  context.setLineDash([]); context.strokeStyle = colors.getPropertyValue("--chart-line").trim(); context.lineWidth = 2;
+  context.strokeStyle = colors.getPropertyValue("--chart-line").trim(); context.lineWidth = 2;
   context.beginPath();
   let drawing = false;
   for (const point of readings) {
@@ -337,7 +280,7 @@ function drawChart(readings, minimum) {
   context.fillText(time(readings[0].received_at), left, height - 3);
   const lastLabel = time(readings.at(-1).received_at);
   context.fillText(lastLabel, right - context.measureText(lastLabel).width, height - 3);
-  canvas.setAttribute("aria-label", `Histórico recente. Última quantidade estável: ${stable.at(-1).quantity} peças. Estoque mínimo: ${minimum} peças.`);
+  canvas.setAttribute("aria-label", `Histórico recente. Última quantidade estável: ${stable.at(-1).quantity} peças.`);
 }
 
 async function refresh() {
@@ -353,8 +296,6 @@ async function refresh() {
     $("server-error").textContent = "Não foi possível atualizar o painel. Verifique se o servidor está em execução no terminal.";
     if (current) current.connected = false;
     for (const id of ["quantity", "net", "gross"]) $(id).textContent = "—";
-    $("autonomy").textContent = "Servidor indisponível";
-    $("autonomy-detail").textContent = "Reconecte ao servidor para atualizar a previsão.";
     $("stock-status").textContent = "Sem conexão";
     $("stock-status").className = "pill neutral";
     $("virtual-led").classList.remove("on");
@@ -414,14 +355,14 @@ $("material-form").addEventListener("submit", async (event) => {
   }
 });
 for (const [form, input, command] of [
-  ["unit-form", "unit", "unit"], ["minimum-form", "minimum", "minimum"],
+  ["unit-form", "unit", "unit"],
   ["sample-form", "sample-count", "sample_unit"], ["calibration-form", "reference", "calibrate"],
 ]) {
   $(form).addEventListener("submit", (event) => { event.preventDefault(); sendCommand(command, Number($(input).value)); });
 }
-for (const id of ["unit", "minimum"]) $(id).addEventListener("input", () => { $(id).dataset.dirty = "true"; });
-window.addEventListener("themechange", () => current && drawChart(current.readings, current.telemetry?.settings.minimum || 0));
-window.addEventListener("resize", () => current && drawChart(current.readings, current.telemetry?.settings.minimum || 0));
+$("unit").addEventListener("input", () => { $("unit").dataset.dirty = "true"; });
+window.addEventListener("themechange", () => current && drawChart(current.readings));
+window.addEventListener("resize", () => current && drawChart(current.readings));
 (async function poll() {
   await refresh();
   setTimeout(poll, 500);

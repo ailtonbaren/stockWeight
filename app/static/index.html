@@ -36,7 +36,7 @@
       </div>
     </section>
 
-    <section class="metrics" aria-label="Leitura atual e consumo">
+    <section class="metrics" aria-label="Leitura atual">
       <article class="reading-panel">
         <div class="reading-heading"><h2>Leitura atual</h2><span id="stock-status" class="pill neutral">Aguardando leitura</span></div>
         <div class="scale-values">
@@ -48,16 +48,8 @@
           <div><span>Tara</span><strong id="tare">—</strong></div>
           <div><span>Peso por peça</span><strong id="unit-label">5,00 g</strong></div>
         </div>
-        <div class="stock-bottom"><span>Mínimo: <strong id="minimum-label">50 peças</strong></span><span id="stability">Estabilizando…</span></div>
-        <meter id="stock-meter" class="sr-only" min="0" max="200" value="0" aria-label="Estoque em relação ao mínimo"></meter>
-        <p id="stock-hint" class="card-footnote">Aguarde uma leitura estável para confirmar o estoque.</p>
-      </article>
-      <article class="autonomy-panel">
-        <h2>Consumo e autonomia</h2>
-        <div class="consumption"><span>Retiradas no período</span><span><strong id="consumed">0</strong> peças</span></div>
-        <div class="autonomy-row"><span>Previsão</span><strong id="autonomy">Aguardando leitura</strong></div>
-        <p id="autonomy-detail" class="muted small">São necessárias pelo menos 24 horas de acompanhamento.</p>
-        <p class="period-note">Período: últimos 7 dias corridos.</p>
+        <div class="stock-bottom"><span id="stability">Leitura não disponível</span></div>
+        <p id="stock-hint" class="card-footnote">A quantidade estimada aparecerá conforme as leituras forem recebidas.</p>
       </article>
     </section>
 
@@ -83,7 +75,6 @@
         <div class="tare-row"><div><strong>Tara</strong><p class="small muted">Recipiente vazio</p></div><div class="tare-actions"><button id="tare-button" type="button" class="button outline" disabled>Tarar balança</button><button id="reset-tare-button" type="button" class="button outline" disabled>Resetar tara</button></div></div>
         <div class="settings-fields">
           <form id="unit-form"><label for="unit">Massa unitária <span>(g)</span></label><div class="input-action"><input id="unit" name="unit" type="number" min="0.01" max="5000" step="any" placeholder="Por amostra" required><button type="submit" class="button small-button" data-preparation-control>Salvar</button></div></form>
-          <form id="minimum-form"><label for="minimum">Estoque mínimo <span>(peças)</span></label><div class="input-action"><input id="minimum" name="minimum" type="number" min="0" max="1000000" step="1" value="50" required><button type="submit" class="button small-button" data-command-control>Salvar</button></div></form>
         </div>
         <div class="sample-section"><h3>Peso por amostra</h3><p class="small muted">Coloque peças conhecidas e informe a quantidade.</p><form id="sample-form"><label for="sample-count">Peças na amostra</label><div class="input-action"><input id="sample-count" type="number" min="1" max="1000000" step="1" value="10" required><button type="submit" class="button outline" data-stable-control>Aprender peso</button></div></form></div>
           <details><summary>Calibrar balança</summary><p class="small muted">Use uma massa conhecida sobre o recipiente tarado.</p><form id="calibration-form"><label for="reference">Massa conhecida <span>(g)</span></label><div class="input-action"><input id="reference" type="number" min="0.01" max="5000" step="any" value="500" required><button type="submit" class="button outline" data-stable-control>Calibrar</button></div></form><div class="calibration-actions"><p id="calibration-status" class="small muted">Escala nominal.</p><button id="reset-calibration-button" type="button" class="button outline" data-preparation-control>Resetar calibração</button></div></details>
@@ -93,30 +84,12 @@
     <section id="history" class="history-card admin-only" aria-labelledby="history-title">
       <div class="section-title"><h2 id="history-title">Registro de movimentações</h2><label class="history-filter" for="history-material">Material <select id="history-material"><option value="">Material atual</option><option value="all">Todos os materiais</option></select></label></div>
       <div class="table-scroll"><table><thead><tr><th>Data e hora</th><th>Material</th><th>Movimentação</th><th>Variação</th><th>Estoque resultante</th></tr></thead><tbody id="events"><tr><td colspan="5" class="empty">O histórico começa ao iniciar o monitoramento.</td></tr></tbody></table></div>
-      <div class="history-footer"><span>Até 100 eventos recentes · horários locais</span><span>Ajustes de medição não entram como consumo.</span></div>
+      <div class="history-footer"><span>Até 100 eventos recentes · horários locais</span><span>Ajustes de medição não entram no histórico de movimentações.</span></div>
       <details class="chart-disclosure"><summary>Gráfico das últimas leituras</summary>
-        <div class="chart-key"><span class="chart-line">Quantidade</span><span class="chart-limit">Estoque mínimo</span></div>
+        <div class="chart-key"><span class="chart-line">Quantidade</span></div>
         <div class="chart-container"><canvas id="stock-chart" role="img" aria-label="Gráfico das quantidades estáveis nos últimos dois minutos"></canvas><p id="chart-empty" class="muted small">O gráfico aparece após as primeiras leituras estáveis.</p></div>
       </details>
     </section>
-    <details id="autonomy-example" class="autonomy-example admin-only">
-      <summary>Exemplo de cálculo da autonomia <span class="example-tag">Dados fictícios</span></summary>
-      <p class="muted small">Dados fictícios, separados do estoque monitorado. Este exemplo não altera a balança nem o seu histórico.</p>
-      <div id="example-error" class="error-banner" role="alert" hidden></div>
-      <p id="example-loading" class="muted small">Carregando exemplo…</p>
-      <div id="example-content" hidden>
-        <div class="example-metrics">
-          <div><span>Estoque final</span><strong id="example-stock">—</strong></div>
-          <div><span>Tempo acompanhado</span><strong id="example-period">—</strong></div>
-          <div><span>Retiradas no período</span><strong id="example-consumed">—</strong></div>
-          <div><span>Média diária</span><strong id="example-rate">—</strong></div>
-          <div><span>Autonomia estimada</span><strong id="example-days">—</strong></div>
-        </div>
-        <p id="example-formula" class="small example-formula"></p>
-        <div class="table-scroll"><table><caption class="sr-only">Movimentações fictícias do exemplo de autonomia</caption><thead><tr><th>Tempo desde o início</th><th>Movimentação</th><th>Variação</th><th>Estoque resultante</th></tr></thead><tbody id="example-events"></tbody></table></div>
-        <p class="muted small">A reposição de 100 peças aumenta o estoque disponível. Apenas as retiradas entram na média de consumo. A previsão pressupõe que essa média se mantenha.</p>
-      </div>
-    </details>
     <footer class="page-footer"><span>Quantidade aproximada · peças de massas similares</span></footer>
   </main>
   <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
