@@ -1,0 +1,439 @@
+% StockWeight — relatório da etapa simulada. Dados conferidos em 13/11/2026.
+% Modelo de apresentação: docs/eletronica.tex, fornecido pela equipe.
+% Compilar com pdfLaTeX, duas vezes, a partir de docs/:
+%   pdflatex -interaction=nonstopmode -halt-on-error relatorio.tex
+% As pastas figuras_relatorio/ e evidencias_relatorio/ acompanham este fonte.
+% No Overleaf: enviar este arquivo e figuras_relatorio/; selecionar pdfLaTeX.
+% Valores pagos informados pela equipe em 13/11/2026: kit R$ 30, ESP32 R$ 40 e shield R$ 10.
+% Nenhum resultado deste documento representa ensaio com a célula física.
+
+\documentclass[12pt,a4paper]{article}
+\usepackage{iftex}
+\ifPDFTeX
+\usepackage[utf8]{inputenc}
+\fi
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{indentfirst}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{pdflscape}
+\usepackage[section]{placeins}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\geometry{left=3cm,top=3cm,right=2cm,bottom=2cm}
+\renewcommand{\baselinestretch}{1.25}
+\setlength{\emergencystretch}{2em}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\graphicspath{{figuras_relatorio/}{docs/figuras_relatorio/}{./}{docs/}}
+\hypersetup{pdftitle={StockWeight: monitoramento de estoque por pesagem},
+  pdfauthor={Ailton Baren Pereira da Silva e equipe}}
+
+% Valores efetivamente pagos, em reais, informados pela equipe.
+\newcommand{\ValorKitPago}{30,00}
+\newcommand{\ValorEspPago}{40,00}
+\newcommand{\ValorShieldPago}{10,00}
+\newcommand{\DataEnsaio}{13/11/2026}
+\newcommand{\VersaoCodigo}{\texttt{9c45c8f}}
+\newcommand{\FontePropria}{Fonte: elaboração própria.}
+
+% A ausência do logotipo não impede a compilação.
+\newcommand{\LogoUEMA}{%
+  \IfFileExists{figuras_relatorio/logo_uema.png}{%
+    \includegraphics[width=2.5cm]{figuras_relatorio/logo_uema.png}\par}{%
+    \IfFileExists{docs/figuras_relatorio/logo_uema.png}{%
+      \includegraphics[width=2.5cm]{docs/figuras_relatorio/logo_uema.png}\par}{%
+      \IfFileExists{logo_uema.png}{\includegraphics[width=2.5cm]{logo_uema.png}\par}{%
+        \IfFileExists{docs/logo_uema.png}{\includegraphics[width=2.5cm]{docs/logo_uema.png}\par}{}}}}}
+
+\begin{document}
+
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+  \centering
+  \LogoUEMA
+  {\large\textbf{Universidade Estadual do Maranhão -- UEMA}\par}
+  {\large\textbf{Departamento de Engenharia da Computação -- CCT}\par}
+  {\large\textbf{Disciplina: Microcontroladores}\par}
+  \vfill
+  {\LARGE\textbf{StockWeight: monitoramento de estoque por pesagem com ESP32 e MQTT}\par}
+  \vspace{0.6cm}
+  {\large Relatório técnico da implementação e avaliação do MVP simulado\par}
+  \vfill
+  \begin{flushleft}
+    \textbf{Alunos:}\\[0.3cm]
+    Ailton Baren Pereira da Silva -- Matrícula: 20230002578\\
+    Felipe Sammuel Martins Nascimento -- Matrícula: 20230002809\\
+    João Pedro Lima Cordeiro -- Matrícula: 20230002700\\
+    Leonardo Pavão Muniz Rocha -- Matrícula: 20230040210\\
+    Lucas Yuri Corrêa Lima -- Matrícula: 20230040176
+  \end{flushleft}
+  \vfill
+  {\large\textbf{Professor:} Eduardo Mendes\par}
+  \vspace{0.8cm}
+  \textbf{São Luís -- MA}\\
+  \textbf{2026}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+\begin{center}
+  {\Large\bfseries StockWeight: monitoramento de estoque por pesagem com ESP32 e MQTT\par}
+  \vspace{0.3cm}
+  {\small Engenharia da Computação -- Universidade Estadual do Maranhão, São Luís, Brasil\par}
+\end{center}
+
+\begin{abstract}
+O controle de pequenos materiais exige contagens recorrentes e registros de retirada que podem interromper o trabalho em oficinas e laboratórios. Este artigo apresenta o StockWeight, um produto mínimo viável voltado ao acompanhamento de parafusos de um mesmo tipo em um recipiente, tendo São Luís e outros municípios do Maranhão como contexto de aplicação proposto. O sistema estima a quantidade pela massa líquida, sinaliza estoque baixo e registra movimentações. A arquitetura integra um ESP32 no Wokwi, comunicação MQTT por um broker público e uma aplicação Python com banco SQLite e dashboard web executada em um notebook. Um potenciômetro representa a massa na etapa simulada; a versão física prevê uma célula de carga de 5 kg e um módulo HX711. A avaliação compreendeu 51 testes automatizados aprovados, capturas reais do painel em execução e dez medições de resposta no simulador local. A atualização visível apresentou média de 1,028 s nesse ambiente. O funcionamento integrado via MQTT foi confirmado pela equipe com internet móvel, sem cronometragem desse percurso. Os resultados sustentam a demonstração funcional do software, enquanto a precisão de pesagem, a montagem mecânica e o retorno econômico permanecem sujeitos à validação física e a um piloto com usuários.
+\end{abstract}
+
+\noindent\textbf{Palavras-chave:} Internet das Coisas; ESP32; MQTT; pesagem; controle de estoque.
+
+\section{Introdução}
+
+Oficinas de manutenção, pequenos almoxarifados e laboratórios de São Luís utilizam materiais como parafusos em atividades recorrentes. Quando a reposição depende de conferência manual, o responsável precisa interromper outras tarefas para contar peças ou conferir registros. A falta de um item pode atrasar uma manutenção; o excesso de compras ocupa espaço e imobiliza recursos. O gerenciamento de estoques, conforme orientação do Banco do Nordeste, deve acompanhar as quantidades e confrontar os registros com o saldo real para reduzir inconsistências e perdas~\cite{bnb}.
+
+O problema adotado neste projeto é a dificuldade de acompanhar continuamente um recipiente de peças semelhantes, com poucos recursos e sem exigir que cada retirada seja digitada pelo operador. A aplicação local é uma proposta para o contexto maranhense: não foi realizado levantamento estatístico em empresas de São Luís, nem há, nesta etapa, cliente com implantação em produção. A pertinência dessa proposta deverá ser verificada por entrevistas e por um piloto em oficina ou laboratório.
+
+O objetivo é desenvolver e avaliar um MVP que transforme variações de massa em estimativas de quantidade, apresente o saldo em um dashboard e avise quando o estoque atingir um limite configurado. O recorte compreende um recipiente e um único tipo de parafuso por vez. Não há identificação individual, leitura de código de barras ou separação automática de peças diferentes.
+
+Este relatório documenta a versão disponível em \DataEnsaio, anterior à avaliação simulada prevista para 16/11/2026. Distingue-se a validação do software da futura validação física: alterar uma entrada no simulador comprova regras e integração, mas não comprova exatidão de uma balança real.
+
+\section{Materiais e métodos}
+
+\subsection{Hardware e ferramentas}
+
+A escolha do ESP32 permite reunir processamento e conexão Wi-Fi na mesma placa. No Wokwi, o firmware é escrito em C++ com o ambiente Arduino. O simulador oferece a rede virtual aberta \texttt{Wokwi-GUEST} e acesso a servidores MQTT pela internet~\cite{wokwiwifi}. O potenciômetro foi mantido como entrada controlável de massa para a etapa atual; sua saída analógica permite testar aumentos, reduções e estabilização~\cite{wokwipot}.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Materiais e papel em cada etapa do projeto.}
+  \label{tab:materiais}
+  \begin{tabularx}{\linewidth}{|P{3.1cm}|Y|Y|}
+    \toprule
+    \textbf{Elemento} & \textbf{MVP simulado} & \textbf{Versão física prevista}\\ \hline
+    \midrule
+    ESP32 & Executa contagem, comandos e MQTT no Wokwi. & Placa já disponível; executará o firmware adaptado.\\ \hline
+    Entrada de massa & Potenciômetro no GPIO 34; escala nominal de 0 a 5.000 g. & Uma célula de carga tipo barra, de 5 kg, com HX711; kit adquirido.\\ \hline
+    Sinalização & LED vermelho no GPIO 26, com resistor de 220~$\Omega$. & LED e resistor já disponíveis.\\ \hline
+    Falha de leitura & Botão no GPIO 27 para injeção de falha. & Detecção de falha de comunicação ou leitura no adaptador do sensor.\\ \hline
+    Alimentação e conexão & Componentes virtuais e Wi-Fi simulado. & Cabo USB de dados, fonte USB de 5 V, jumpers e adaptador de ESP32 com bornes.\\ \hline
+    Estrutura mecânica & Massa representada por valor numérico. & Base rígida, plataforma, espaçadores, fixadores e recipiente.\\ \hline
+    Servidor e interface & Notebook com Python, SQLite e navegador. & Reaproveitamento da mesma aplicação.\\ \hline
+    \bottomrule
+  \end{tabularx}
+  \par\smallskip{\footnotesize\FontePropria}
+\end{table}
+
+A célula de carga transforma a deformação mecânica em um sinal elétrico, e o HX711 fará sua leitura para o microcontrolador. Para uma célula tipo barra, a montagem prevista prende uma extremidade à base e a outra à plataforma, com espaçamento que permita a deformação da região sensível~\cite{phidgets}. A plataforma não pode apoiar-se em uma estrutura paralela que desvie a força da célula. A capacidade de 5 kg considera plataforma, recipiente e conteúdo. A orientação, as roscas e as conexões deverão ser verificadas no componente recebido.
+
+O núcleo de regras, \path{firmware/stockweight/stock_engine.h}, é compartilhado pelo sketch e pelo simulador nativo. A aplicação utiliza o servidor HTTP da biblioteca padrão do Python e SQLite para persistência. O frontend utiliza HTML, CSS e JavaScript, com gráficos em \texttt{canvas} e alternância entre temas diurno e noturno. A integração MQTT emprega PubSubClient no ESP32 e Eclipse Paho no Python~\cite{pubsub,paho}. Não há serviço de hospedagem do dashboard: ele é servido pelo notebook em \url{http://localhost:8765}.
+
+\subsection{Arquitetura de rede e persistência}
+
+O MQTT segue o modelo de publicação e assinatura: o ESP32 publica leituras e recebe comandos por tópicos, enquanto o servidor Python realiza as operações complementares~\cite{mqtt}. A Figura~\ref{fig:arquitetura} apresenta o percurso bidirecional. O navegador se comunica por HTTP com a aplicação local; não estabelece uma conexão MQTT própria.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[
+    box/.style={draw,rounded corners=2pt,align=center,text width=3.9cm,minimum height=1.25cm,font=\small},
+    link/.style={<->,>=Latex,thick},node distance=1.25cm and 2.4cm]
+    \node[box] (esp) {ESP32 no Wokwi\\C++ / Arduino\\contagem e alerta};
+    \node[box,right=of esp] (broker) {Broker na internet\\\texttt{test.mosquitto.org}\\TCP, porta 1883};
+    \node[box,below=of broker] (python) {Aplicação no notebook\\Python + Paho + SQLite};
+    \node[box,left=of python] (browser) {Dashboard no navegador\\HTML / CSS / JavaScript};
+    \draw[link] (esp) -- node[above,font=\footnotesize]{MQTT} (broker);
+    \draw[link] (broker) -- node[right,font=\footnotesize]{MQTT} (python);
+    \draw[link] (python) -- node[above,font=\footnotesize]{HTTP / JSON} (browser);
+  \end{tikzpicture}
+  }
+  \caption{Arquitetura da integração simulada. Leituras seguem até o painel; comandos retornam ao dispositivo e geram confirmações. \FontePropria}
+  \label{fig:arquitetura}
+\end{figure}
+
+O broker escolhido é o serviço público \texttt{test.mosquitto.org}, cuja porta 1883 aceita MQTT sem criptografia e sem autenticação~\cite{mosquitto}. A aplicação e o ESP32 são clientes desse serviço, portanto não é necessário instalar um broker no notebook. Um prefixo próprio identifica os tópicos do projeto. Entretanto, esse prefixo evita colisões de nomes e não constitui controle de acesso.
+
+Os sufixos de tópico são \texttt{telemetry}, \texttt{command}, \texttt{ack} e \texttt{availability}. Leituras e confirmações são codificadas em JSON. Comandos incluem um identificador e a sessão de destino, permitindo correlacionar a confirmação e rejeitar respostas de uma inicialização anterior. A telemetria informa, entre outros campos, validade, estabilidade, massa bruta, tara, massa líquida, quantidade, limite mínimo e sequência do último evento.
+
+As publicações de leituras, comandos e confirmações usam QoS 0 e não são retidas. A disponibilidade usa mensagem retida e mecanismo de última vontade. Essa configuração simplifica a demonstração, mas admite perdas: o último evento acompanha leituras posteriores, porém não existe fila durável de todas as movimentações. O servidor evita duplicações por sessão e sequência e sinaliza lacunas detectadas; isso não recupera eventos perdidos.
+
+O SQLite armazena leituras, eventos, configurações e resultados de comandos. Os modos local e MQTT utilizam bancos distintos por padrão. A interface consulta o estado novamente aproximadamente 500 ms após concluir a requisição anterior, apresenta até 100 eventos recentes e converte os horários recebidos para o horário local. O ESP32 mantém os ajustes em RAM nesta versão; persistência no notebook não equivale a persistência automática no microcontrolador após reinício.
+
+\subsection{Conversão de massa em quantidade}
+
+Na simulação, a leitura bruta $r$ ocupa o intervalo de 0 a 4.095. Com o fator nominal $k$, a massa bruta $m_b$, a tara $m_t$ e a massa líquida $m_l$ são calculadas por:
+\begin{align}
+  k &= \frac{5.000}{4.095}\simeq 1{,}221\ \mathrm{g/unidade},\\
+  m_b &= k\,\bar r,\qquad m_t=k\,r_t,\\
+  m_l &= \max\left(0,\,k(\bar r-r_t)\right),\\
+  q &= \left\lfloor\frac{m_l}{m_u}+0{,}5\right\rfloor,
+  \label{eq:quantidade}
+\end{align}
+em que $\bar r$ é a média das leituras da janela, $r_t$ é a leitura estável armazenada na tara, $m_u$ é a massa média por peça e $q$ é a quantidade estimada. Os pontos em 5.000 e 4.095 indicam milhares.
+
+A tara armazena a leitura do recipiente vazio como referência de zero. Se for executada com peças dentro dele, sua massa também será descontada, produzindo uma referência incorreta para o uso pretendido. Após a tara, o software redefine a base de comparação de estoque para registrar um ajuste de medição, sem tratar o novo zero como consumo.
+
+Na calibração por massa conhecida, o fator passa a ser $k=m_{\mathrm{ref}}/(\bar r_{\mathrm{ref}}-r_t)$. A referência deve ter massa conhecida de forma confiável; informar 500 g exige colocar efetivamente essa massa adicional sobre o recipiente tarado. A função de amostragem calcula $m_u=m_l/n$ a partir de $n$ peças conhecidas. Cada recipiente deve conter peças do mesmo tipo, pois a equação não identifica diferentes massas individuais.
+
+O alerta é ativado quando $q\leq q_{\min}$. Alterar o limite mínimo muda o critério do alerta, preservando a quantidade e o histórico de retiradas. Por exemplo, um saldo de 85 peças fica normal com mínimo de 50 e passa a exigir reposição com mínimo de 200.
+
+\section{Desenvolvimento}
+
+\subsection{Processamento no dispositivo}
+
+O ESP32 amostra a entrada a cada 100 ms e utiliza uma janela de dez amostras. Uma leitura estável exige janela completa e amplitude de massa dentro da tolerância
+\begin{equation}
+  \varepsilon=\max\left(0{,}25,\min(1{,}5,0{,}25m_u)\right)\ \mathrm{g}.
+\end{equation}
+Enquanto a massa oscila, a quantidade anterior não é confirmada como uma nova movimentação. Uma mudança de quantidade também exige variação de massa de pelo menos 65\% da massa unitária em relação à última massa aceita, reduzindo oscilações próximas de uma fronteira de arredondamento. A Figura~\ref{fig:fluxo} sintetiza o ciclo de leitura.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[
+    node distance=0.65cm,
+    process/.style={draw,rounded corners=2pt,align=center,text width=8cm,minimum height=0.7cm,font=\small},
+    decision/.style={draw,diamond,aspect=3,align=center,inner sep=2pt,font=\small,text width=3.2cm},
+    flow/.style={->,>=Latex}]
+    \node[process] (read) {Amostrar a entrada a cada 100 ms};
+    \node[decision,below=of read] (valid) {Leitura válida?};
+    \node[process,below=of valid] (filter) {Atualizar janela de dez amostras e verificar o recipiente};
+    \node[decision,below=of filter] (stable) {Janela estável?};
+    \node[process,below=of stable] (count) {Descontar tara e estimar a quantidade pela massa unitária};
+    \node[process,below=of count] (event) {Comparar com o saldo anterior e gerar evento, se aplicável};
+    \node[process,below=of event] (alert) {Atualizar alerta local segundo o estoque mínimo};
+    \node[process,below=of alert] (publish) {Disponibilizar estado à tarefa de rede: telemetria a cada 500 ms};
+    \draw[flow] (read)--(valid);
+    \draw[flow] (valid)--node[right,font=\footnotesize]{sim}(filter);
+    \draw[flow] (filter)--(stable);
+    \draw[flow] (stable)--node[right,font=\footnotesize]{sim}(count);
+    \draw[flow] (count)--(event);
+    \draw[flow] (event)--(alert);
+    \draw[flow] (alert)--(publish);
+    \draw[flow] (valid.east)--node[above,font=\footnotesize]{não}([xshift=5.6cm]valid.center) |- (alert.east);
+    \draw[flow] (stable.west)--node[above,font=\footnotesize]{não}([xshift=-5.6cm]stable.center) |- (alert.west);
+    \draw[flow] (publish.south)--++(0,-0.3)--++(-6.2,0)|-(read.west);
+  \end{tikzpicture}
+  }
+  \caption{Fluxograma do processamento de massa. A tarefa de rede trabalha em paralelo; a publicação não bloqueia o ciclo de amostragem. \FontePropria}
+  \label{fig:fluxo}
+\end{figure}
+
+Os eventos distinguem estoque inicial, retirada, reposição e ajuste de medição. A remoção do recipiente é tratada pela relação entre a leitura e a tara: valores significativamente abaixo do zero tarado suspendem a contagem, preservando a referência anterior para o retorno. Trata-se de uma inferência pelo peso, sem sensor independente de presença, e seu comportamento físico deverá ser ensaiado.
+
+A comunicação funciona em uma tarefa FreeRTOS separada, com filas limitadas entre leitura e rede. Assim, uma reconexão não precisa interromper a lógica local. Os comandos de tara, massa unitária, limite mínimo, calibração e cálculo por amostra retornam confirmação do dispositivo. O servidor aguarda até oito segundos; se a confirmação não chegar, apresenta resultado desconhecido em vez de garantir que o comando foi executado ou reenviá-lo automaticamente.
+
+\subsection{Integração no Wokwi e modo local}
+
+O circuito virtual conecta o potenciômetro ao GPIO 34, o LED com resistor ao GPIO 26 e o botão de falha ao GPIO 27. A Figura~\ref{fig:circuito-wokwi} mostra a montagem em execução. O sketch inclui a biblioteca PubSubClient e os arquivos do núcleo de regras e da fonte de massa. O ESP32 conecta-se a \texttt{Wokwi-GUEST} e ao broker configurado. O servidor Python, iniciado em modo MQTT, assina o mesmo prefixo e disponibiliza as leituras no painel. Mover o potenciômetro modifica a entrada; após a estabilização, a quantidade e o histórico refletem a nova massa. Um comando pelo dashboard realiza o caminho inverso e só é apresentado como confirmado depois da resposta do ESP32.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\linewidth]{1_circuito_rodando.png}
+  \caption{Circuito executado no Wokwi: ESP32, potenciômetro como entrada de massa, LED de reposição com resistor e botão para simular falha. Na condição capturada, o LED de alerta está aceso. Fonte: captura fornecida pela equipe em \DataEnsaio.}
+  \label{fig:circuito-wokwi}
+\end{figure}
+
+Para desenvolvimento sem internet, o modo \texttt{local\_simulator} executa o mesmo núcleo C++ em um processo nativo no notebook. Os controles de massa do painel alimentam esse processo. Nesse modo, o painel funciona sem ESP32, e a interface informa explicitamente que os dados são simulados. Em modo MQTT, a aplicação aguarda o dispositivo e não substitui silenciosamente suas leituras por valores locais.
+
+O registro de consumo considera retiradas, sem somar reposições ou ajustes. A previsão de autonomia utiliza uma janela de sete dias e exige pelo menos 24 horas de acompanhamento válido. Se não houver observação suficiente ou consumo que permita uma estimativa, o painel informa essa condição. Um exemplo didático com dados fictícios fica separado do histórico monitorado.
+
+\section{Resultados e discussão}
+
+\subsection{Procedimento e evidências}
+
+A avaliação considerou três níveis de evidência: testes automatizados do código, execução cronometrada do simulador local e demonstração da integração Wokwi--MQTT registrada em capturas fornecidas pela equipe. Os ensaios locais foram realizados em \DataEnsaio, com a versão \VersaoCodigo, Python 3.14.9, Linux x86\_64 e Firefox 159 em modo automatizado. Uma instância na porta 8876 e um banco SQLite temporário foram utilizados exclusivamente para o relatório, preservando o histórico de uso do projeto.
+
+Foram configurados recipiente simulado de 100 g, massa por peça de 5 g e mínimo de 50 peças. Após a estabilização e a tara, dez transições alternaram massa total informada de 1.100 g e 275 g. Os saldos esperados foram 200 e 35 peças, respectivamente. Em seguida, a entrada de 1.200 g demonstrou reposição para 220 peças e o retorno a 275 g demonstrou o alerta de estoque baixo.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Condições funcionais observadas no simulador local.}
+  \label{tab:cenarios}
+  \begin{tabularx}{\linewidth}{|P{2.3cm}|P{2.5cm}|P{2.4cm}|Y|}
+    \toprule
+    \textbf{Massa informada} & \textbf{Massa líquida exibida} & \textbf{Quantidade} & \textbf{Comportamento}\\ \hline
+    \midrule
+    100 g, após tara & 0,0 g & 0 peças & Referência do recipiente vazio.\\ \hline
+    1.100 g & 1.000,0 g & 200 peças & Estoque normal; aumento registrado como reposição.\\ \hline
+    275 g & 174,6 g & 35 peças & Alerta ativo; redução registrada como retirada.\\ \hline
+    1.200 g & 1.100,1 g & 220 peças & Estoque normal e reposição registrada.\\ \hline
+    \bottomrule
+  \end{tabularx}
+  \par\smallskip{\footnotesize\FontePropria\ Valores arredondados para exibição.}
+\end{table}
+
+As diferenças entre as massas informadas e exibidas decorrem da quantização da entrada simulada. Por exemplo, 275 g são convertidos para um número inteiro de unidades de ADC, resultando em aproximadamente 274,7 g de massa bruta. Subtraída a tara de aproximadamente 100,1 g, obtêm-se 174,6 g líquidos e 35 peças por arredondamento. Essa diferença não é uma medição do erro da célula de carga.
+
+As Figuras~\ref{fig:painel-normal} e~\ref{fig:painel-baixo} documentam uma sessão adicional, executada pela equipe com o ESP32 no Wokwi e o dashboard conectado por MQTT. Essa sessão utiliza tara de aproximadamente 351,6 g, diferente da referência de 100 g do ensaio local da Tabela~\ref{tab:cenarios}. Na condição normal, a tela apresenta 78 peças, massa líquida de 390,7 g, mínimo de 50 peças e LED apagado. Depois da redução de massa, o saldo passa a 26 peças e a massa líquida a 131,9 g; o histórico registra retirada de 52 peças, enquanto o LED do circuito e o alerta do painel são ativados.
+
+As capturas mostram conexão MQTT e leitura estável, com valores correspondentes ao monitor serial. São movimentos de demonstração; a autonomia permanece indisponível por acompanhamento insuficiente.
+
+\begin{landscape}
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth,height=12.5cm,keepaspectratio]{2_dashboard_esp32_wokwi.png}
+  \caption{Integração Wokwi--MQTT--dashboard em condição normal: 78 peças, massa líquida de 390,7 g, mínimo de 50 peças e LED de reposição apagado. O painel confirma conexão com o ESP32 e leitura estável. Fonte: captura fornecida pela equipe em \DataEnsaio.}
+  \label{fig:painel-normal}
+\end{figure}
+\end{landscape}
+
+\begin{landscape}
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth,height=12.5cm,keepaspectratio]{3_dashboard_estoque_baixo.png}
+  \caption{Integração em condição de estoque baixo: 26 peças, massa líquida de 131,9 g, LED aceso no Wokwi e indicação de reposição no dashboard. O histórico registra a retirada de 52 peças em relação ao saldo anterior de 78. Fonte: captura fornecida pela equipe em \DataEnsaio.}
+  \label{fig:painel-baixo}
+\end{figure}
+\end{landscape}
+
+\subsection{Tempo de resposta}
+
+Em cada transição, o instante inicial $t_0$ foi obtido com o relógio monotônico \texttt{performance.now()} do navegador, imediatamente antes do envio da requisição de alteração de massa. Registraram-se dois intervalos: até a primeira resposta da API com leitura estável e quantidade esperada ($t_{\mathrm{API}}-t_0$), e até a exibição dessa quantidade com a indicação ``Leitura estável'' no dashboard ($t_{\mathrm{tela}}-t_0$). A instrumentação verificou o estado aproximadamente a cada 20 ms, enquanto o painel manteve sua consulta periódica normal. Os valores incluem o processamento e a comunicação HTTP locais.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Resposta em dez transições do simulador local, em milissegundos.}
+  \label{tab:tempos}
+  \begin{tabularx}{\linewidth}{|Y|r|r|r|r|}
+    \toprule
+    \textbf{Intervalo} & \textbf{Média} & \textbf{Mediana} & \textbf{Mínimo} & \textbf{Máximo}\\ \hline
+    \midrule
+    Requisição até estado estável na API & 878,9 & 886,0 & 841 & 921\\ \hline
+    Requisição até atualização visível & 1.028,0 & 1.028,5 & 1.012 & 1.038\\ \hline
+    \bottomrule
+  \end{tabularx}
+  \par\smallskip{\footnotesize\FontePropria\ $n=10$ para cada intervalo; não inclui percurso MQTT.}
+\end{table}
+
+O desvio-padrão amostral foi de 24,9 ms até a API e 6,9 ms até a tela. Os resultados são compatíveis com uma janela de dez amostras coletadas em torno de 100 ms e com a atualização periódica da interface. A verificação de aproximadamente 20 ms introduz discretização na observação dos instantes finais. A amostra é pequena, cobre degraus de massa no mesmo computador e não mede carga concorrente, precisão temporal de um dispositivo físico ou atraso de rede externa.
+
+Na integração MQTT, há ainda o intervalo de publicação de 500 ms, o tráfego até o broker e o retorno ao notebook. Esses componentes não foram cronometrados neste ensaio. Portanto, a média de 1,028 s não deve ser atribuída ao percurso ESP32--internet--dashboard. Da mesma forma, o prazo de oito segundos para confirmação de comandos é uma configuração de espera, não uma latência observada.
+
+\subsection{Testes automatizados e comunicação MQTT}
+
+A suíte existente foi executada com \texttt{python3 -m unittest discover -s tests -v}, resultando em \textbf{51 testes aprovados}. Ela verifica regras de contagem, comandos, persistência, cálculo de autonomia e comportamento da integração, incluindo cenários com transporte MQTT controlado. Esses testes exercitam o núcleo nativo e a aplicação, mas não substituem a execução de um broker real ou ensaios metrológicos.
+
+No teste de integração previamente conduzido pela equipe, o ESP32 conectou-se ao broker no Wokwi, e o painel recebeu leituras e confirmou comandos quando o notebook utilizou a internet compartilhada de um celular. Na rede da faculdade, a tentativa TCP à porta 1883 apresentou \textit{timeout}; a tentativa IPv6 informou rede inalcançável. A troca de conexão permitiu o funcionamento, sugerindo uma restrição no caminho de rede original, sem comprovar a política específica aplicada pela instituição. As capturas das Figuras~\ref{fig:painel-normal} e~\ref{fig:painel-baixo} complementam o relato anterior com evidência visual da comunicação e da resposta ao estoque baixo. Não foi realizada cronometragem do percurso MQTT: os tempos da Tabela~\ref{tab:tempos} continuam restritos ao simulador local.
+
+As evidências locais estão preservadas junto ao fonte: \path{evidencias_relatorio/tempos_locais.json}, \path{evidencias_relatorio/testes.txt} e as imagens de \path{figuras_relatorio/}. Elas permitem conferir os valores reportados e identificar o modo de execução utilizado.
+
+\subsection{Análise do MVP e limitações}
+
+O MVP implementa a cadeia de estimativa, alerta, histórico e comando remoto necessária à demonstração de um recipiente monitorado. A separação entre fonte de massa, regras e transporte reduz o trabalho de migração para o hardware físico. A indicação explícita do modo local evita confundir uma demonstração sem dispositivo com uma leitura recebida do ESP32.
+
+A próxima etapa exige implementar o adaptador do HX711. O código atual ainda valida leituras e tara no domínio de 0 a 4.095 do potenciômetro; não basta ligar o módulo e manter esses limites. Será necessário adequar o domínio numérico e a calibração, configurar a rede Wi-Fi real e confirmar alimentação, GPIOs e montagem mecânica. A aquisição do kit não significa que a pesagem física já esteja implementada ou validada.
+
+A exatidão da contagem dependerá da repetibilidade do sensor, da estrutura, da distribuição de carga e da dispersão de massa entre os parafusos. Deve-se testar lotes contados manualmente, posições diferentes na plataforma, ciclos de retirada e reposição e deriva após funcionamento prolongado. Para um lote de $n>0$ peças, o erro relativo poderá ser calculado por $E=100\,|q-n|/n$. Nenhum valor de $E$ físico é apresentado nesta etapa.
+
+O broker público e o QoS 0 são adequados ao experimento, mas não garantem continuidade nem confidencialidade para uma implantação comercial. Também permanecem como limites a ausência de fila durável de eventos e de persistência dos ajustes no ESP32. Uma expansão para vários recipientes exigiria identidade por dispositivo, isolamento de dados, autenticação e administração de configurações.
+
+\section{Conclusão e viabilidade comercial}
+
+\subsection{Síntese dos resultados}
+
+O StockWeight demonstrou a viabilidade funcional de estimar estoque por massa em ambiente simulado, apresentar leituras e alertas no navegador e registrar retiradas e reposições. A suíte de 51 testes foi aprovada, e as dez medições locais mostraram atualização visível média de 1,028 s. A equipe também confirmou o funcionamento do percurso MQTT com internet móvel, sem que essa observação constitua uma medição de latência ou disponibilidade do serviço.
+
+A solução pode atender ao problema proposto em São Luís ao reduzir a necessidade de conferir repetidamente um recipiente de parafusos e oferecer uma indicação de reposição. A conclusão se restringe ao MVP de software: ainda são necessários montagem física, calibração, aferição da contagem e avaliação com usuários para demonstrar confiabilidade e benefício operacional no uso real.
+
+\subsection{Orçamento de uma unidade}
+
+O orçamento da Tabela~\ref{tab:custos} distingue os preços efetivamente pagos, informados pela equipe, dos valores reservados para planejamento. O kit de célula de carga de 5 kg com HX711 custou R\$ \ValorKitPago; o ESP32, R\$ \ValorEspPago; e o shield com bornes para conexão do ESP32, R\$ \ValorShieldPago. Esses três itens somam R\$ 80,00. Os valores de estrutura e dos demais acessórios são reservas estimadas para um protótipo, sem cotação de fornecedor e sem frete.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Orçamento preliminar de reprodução de uma unidade.}
+  \label{tab:custos}
+  \begin{tabularx}{\linewidth}{|Y|P{2.8cm}|P{4.1cm}|}
+    \toprule
+    \textbf{Item} & \textbf{Valor (R\$)} & \textbf{Base do valor}\\ \hline
+    \midrule
+    Placa ESP32 & \ValorEspPago & Valor pago, informado pela equipe.\\ \hline
+    Kit célula de 5 kg + HX711 & \ValorKitPago & Valor pago, informado pela equipe.\\ \hline
+    Shield com bornes para ESP32 & \ValorShieldPago & Valor pago, informado pela equipe.\\ \hline
+    LED, resistor, jumpers e conexões menores & 15,00--25,00 & Reserva de planejamento.\\ \hline
+    Fonte USB de 5 V e cabo & 20,00--30,00 & Reserva de planejamento.\\ \hline
+    Base, plataforma, espaçadores e fixadores & 40,00--60,00 & Reserva de planejamento.\\ \hline
+    Recipiente & 20,00 & Reserva de planejamento.\\ \hline
+    \midrule
+    \textbf{Materiais para uma unidade} & \textbf{175,00--215,00} & Preços pagos mais reservas estimadas.\\ \hline
+    \bottomrule
+  \end{tabularx}
+  \par\smallskip{\footnotesize\FontePropria\ Preços pagos informados pela equipe em \DataEnsaio.}
+\end{table}
+
+O custo de materiais para uma unidade fica, portanto, estimado entre R\$ 175,00 e R\$ 215,00. Desse total, R\$ 80,00 correspondem aos preços pagos pelos três itens informados; os R\$ 95,00--135,00 restantes são reservas de planejamento. Essa faixa não é o gasto total já realizado pela equipe: fonte, cabo e parte dos acessórios estão disponíveis para reaproveitamento, e seus valores pagos não foram levantados. Ferro de solda, multímetro e eventual aquisição de massa de calibração são recursos de montagem ou aferição, não incluídos na lista por unidade.
+
+Para exemplificar a implantação, uma provisão hipotética de R\$ 80,00 por montagem, configuração e calibração elevaria o total inicial estimado a R\$ 255,00--295,00. Esse valor não é um preço de venda. Frete, tributos, margem, manutenção, eventual infraestrutura protegida de MQTT e desenvolvimento adicional deverão ser calculados separadamente. O modelo atual pressupõe notebook e acesso à internet já existentes no local.
+
+\subsection{Proposta de valor e validação comercial}
+
+O cliente potencial compraria a solução se o custo de acompanhar manualmente aquele material e o impacto de uma falta justificassem o investimento. A oferta inicial seria uma unidade para um recipiente, com instalação e calibração, voltada a oficinas ou laboratórios que utilizem repetidamente peças semelhantes. O benefício esperado é consultar o saldo rapidamente e perceber a aproximação do limite de reposição; a redução efetiva de trabalho deverá ser demonstrada no piloto.
+
+Um critério simples de análise é o prazo de retorno:
+\begin{equation}
+  T_{\mathrm{retorno}}=\frac{C_{\mathrm{implantacao}}}{E_{\mathrm{mensal}}},
+\end{equation}
+em que $C_{\mathrm{implantacao}}$ inclui materiais e implantação, e $E_{\mathrm{mensal}}$ é a economia mensal verificada. Como cenário estritamente hipotético, duas horas poupadas por mês, avaliadas a R\$ 20,00 por hora, corresponderiam a R\$ 40,00 mensais. Com implantação de R\$ 255,00--295,00, o prazo seria de aproximadamente 6,4 a 7,4 meses. Os valores de tempo e de hora não foram medidos em empresas e não constituem promessa de retorno.
+
+O próximo passo comercial é um piloto que confronte saldo estimado com contagem manual, registre tempo gasto antes e depois da instalação e observe a utilidade dos alertas. Antes de oferecer o produto para uso contínuo, devem ser resolvidas a montagem física, a persistência de parâmetros, a recuperação de eventos e a proteção da comunicação. A viabilidade comercial depende desses resultados e da disposição de pagamento do público local, ainda não pesquisada.
+
+\begin{thebibliography}{9}
+\small
+
+\bibitem{bnb}
+XIMENES, Tales Martins. BANCO DO NORDESTE DO BRASIL.
+\textit{Guia de gerenciamento financeiro para micro e pequenas empresas}.
+Seção ``Controle de estoque''.
+Disponível em: \url{https://www.bnb.gov.br/documents/45847/0/Guia+de+Gerenciamento+Financeiro+para+Micro+e+Pequenas+Empresas.pdf/574b12c4-949c-c935-c075-b624ac843b91?download=true&version=1.0}.
+Acesso em: 13 nov. 2026.
+
+\bibitem{wokwiwifi}
+WOKWI. \textit{ESP32 WiFi Networking}.
+Disponível em: \url{https://docs.wokwi.com/guides/esp32-wifi}.
+Acesso em: 13 nov. 2026.
+
+\bibitem{wokwipot}
+WOKWI. \textit{wokwi-potentiometer Reference}.
+Disponível em: \url{https://docs.wokwi.com/parts/wokwi-potentiometer}.
+Acesso em: 13 nov. 2026.
+
+\bibitem{phidgets}
+PHIDGETS. \textit{Load Cell Guide}. Seção ``Single-Point Load Cells''.
+Disponível em: \url{https://phidgets.com/docs/Load_Cell_Guide}.
+Acesso em: 13 nov. 2026.
+
+\bibitem{pubsub}
+O'LEARY, Nick. \textit{PubSubClient: MQTT client library for Arduino}.
+Disponível em: \url{https://github.com/knolleary/pubsubclient}.
+Acesso em: 13 nov. 2026.
+
+\bibitem{paho}
+ECLIPSE FOUNDATION. \textit{Eclipse Paho MQTT Python Client}.
+Disponível em: \url{https://eclipse.dev/paho/files/paho.mqtt.python/html/}.
+Acesso em: 13 nov. 2026.
+
+\bibitem{mqtt}
+OASIS. \textit{MQTT Version 3.1.1}. OASIS Standard, 29 out. 2014.
+Disponível em: \url{https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html}.
+Acesso em: 13 nov. 2026.
+
+\bibitem{mosquitto}
+ECLIPSE MOSQUITTO. \textit{test.mosquitto.org: public test MQTT server}.
+Disponível em: \url{https://test.mosquitto.org/}.
+Acesso em: 13 nov. 2026.
+
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,117 @@
+{
+  "rows": [
+    {
+      "trial": 1,
+      "mass_g": 1100,
+      "quantity": 200,
+      "stable_api_ms": 886,
+      "visible_ms": 1012,
+      "net_g": 1000
+    },
+    {
+      "trial": 2,
+      "mass_g": 275,
+      "quantity": 35,
+      "stable_api_ms": 895,
+      "visible_ms": 1038,
+      "net_g": 174.60317
+    },
+    {
+      "trial": 3,
+      "mass_g": 1100,
+      "quantity": 200,
+      "stable_api_ms": 886,
+      "visible_ms": 1028,
+      "net_g": 1000
+    },
+    {
+      "trial": 4,
+      "mass_g": 275,
+      "quantity": 35,
+      "stable_api_ms": 868,
+      "visible_ms": 1031,
+      "net_g": 174.60317
+    },
+    {
+      "trial": 5,
+      "mass_g": 1100,
+      "quantity": 200,
+      "stable_api_ms": 842,
+      "visible_ms": 1026,
+      "net_g": 1000
+    },
+    {
+      "trial": 6,
+      "mass_g": 275,
+      "quantity": 35,
+      "stable_api_ms": 921,
+      "visible_ms": 1032,
+      "net_g": 174.60317
+    },
+    {
+      "trial": 7,
+      "mass_g": 1100,
+      "quantity": 200,
+      "stable_api_ms": 895,
+      "visible_ms": 1025,
+      "net_g": 1000
+    },
+    {
+      "trial": 8,
+      "mass_g": 275,
+      "quantity": 35,
+      "stable_api_ms": 889,
+      "visible_ms": 1033,
+      "net_g": 174.60317
+    },
+    {
+      "trial": 9,
+      "mass_g": 1100,
+      "quantity": 200,
+      "stable_api_ms": 866,
+      "visible_ms": 1029,
+      "net_g": 1000
+    },
+    {
+      "trial": 10,
+      "mass_g": 275,
+      "quantity": 35,
+      "stable_api_ms": 841,
+      "visible_ms": 1026,
+      "net_g": 174.60317
+    }
+  ],
+  "mode": "local_simulator",
+  "method": "POST start to first stable API reading (poll 20 ms) and existing UI rendering (poll ~500 ms); no MQTT",
+  "completed_at": "2026-11-13T22:20:42.767Z",
+  "environment": {
+    "mode": "local_simulator",
+    "date": "2026-11-13T22:20:32.472Z",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:159.0) Gecko/20100101 Firefox/159.0",
+    "viewport": [
+      1280,
+      1100
+    ],
+    "python": "3.14.9",
+    "platform": "Linux x86_64",
+    "commit": "9c45c8f"
+  },
+  "summary": {
+    "stable_api_ms": {
+      "n": 10,
+      "mean_ms": 878.9,
+      "median_ms": 886.0,
+      "min_ms": 841,
+      "max_ms": 921,
+      "sample_stddev_ms": 24.892881624182355
+    },
+    "visible_ms": {
+      "n": 10,
+      "mean_ms": 1028,
+      "median_ms": 1028.5,
+      "min_ms": 1012,
+      "max_ms": 1038,
+      "sample_stddev_ms": 6.863753427324667
+    }
+  }
+}

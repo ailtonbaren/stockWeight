@@ -1,0 +1,4 @@
+verde ->			vcc
+branco e verde ->	dt	-> 18
+branco e laranja ->	sck -> 19
+laranja ->			gnd

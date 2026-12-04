@@ -1,0 +1,33 @@
+{
+  "date": "2026-11-13",
+  "compiler": "Tectonic 0.17.0",
+  "pages": 16,
+  "tex_warnings": 0,
+  "paid_costs_brl": {
+    "load_cell_5kg_and_hx711": 30,
+    "esp32": 40,
+    "terminal_adapter": 10
+  },
+  "paid_items_total_brl": 80,
+  "estimated_materials_total_brl": [
+    175,
+    215
+  ],
+  "estimated_installation_total_brl": [
+    255,
+    295
+  ],
+  "pdf_sha256": "91f5f9051cce409ea77bb09e13188e4499901fcc3eb7c00f0a38da6532536886",
+  "source_sha256": "cf212776f6d48bab0449c0ca7d624e993cdae37c493879766216cea91db7cc69",
+  "visual_review": [
+    "cover and logo",
+    "architecture",
+    "flowchart",
+    "Wokwi circuit",
+    "MQTT normal stock",
+    "MQTT low stock",
+    "results table",
+    "budget",
+    "pagination"
+  ]
+}

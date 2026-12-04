@@ -1,0 +1,137 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{graphicx}
+\usepackage{indentfirst}
+\usepackage{titlesec}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{amsmath}
+\usepackage[table,xcdraw]{xcolor}
+\usepackage{tabularx}
+
+\geometry{a4paper, left=3cm, top=3cm, right=2cm, bottom=2cm}
+
+\renewcommand{\baselinestretch}{1.25}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+
+    \vspace*{-2.5cm}
+    \includegraphics[width=2.5cm]{logo_uema.png}
+    
+    {\large \textbf{Universidade Estadual do Maranhão - UEMA} \par}
+    {\large \textbf{Departamento de Engenharia da Computação - CCT} \par}
+    {\large \textbf{Disciplina: Eletrônica Digital} \par}
+    \vspace{4cm}
+    {\Huge \textbf{Sistema de Game Show com Intertravamento Lógico} \par}
+    \vspace{2cm}
+    {\Large \textbf{Alunos:} \par}
+    \vspace{0.5cm}
+    \begin{flushleft}
+        \large
+        Ailton Baren Pereira da Silva - Matrícula: 20230002578\\
+        Davi Castro Correa - Matrícula: 20230029508 \\
+        Gabriel Victor Carvalho Ferreira dos Santos - Matrícula: 20230051680\\
+        Leonardo Pavão Muniz Rocha - Matrícula: 20230040210\\
+        Lucas Yuri Corrêa Lima - Matrícula: 20230040176\\
+    \end{flushleft}
+    \vfill
+    {\large \textbf{Professor:} Eduardo Mendes \par}
+    \vspace{1cm}
+    \textbf{São Luís - MA}\\
+    \textbf{2026}
+\end{titlepage}
+
+\section{Introdução}
+
+\subsection{Contextualização}
+O presente relatório documenta o desenvolvimento de um sistema digital integrado para um \textit{Game Show} de perguntas e respostas. O objetivo principal do circuito é garantir um sistema de intertravamento justo e preciso: o primeiro jogador a acionar o seu botão deve bloquear imediatamente as entradas dos adversários, interrompendo simultaneamente o cronômetro central. O sistema conta ainda com um controle de estado gerido por um apresentador, garantindo que o jogo inicie em modo de espera (Standby).
+
+Para atender à dinâmica exigida pelo formato do programa, o hardware foi projetado para operar sob três estados lógicos rigorosos e sequenciais, imitando uma Máquina de Estados:
+
+\begin{itemize}
+    \item \textbf{Estado de \textit{Standby} (Espera):} O sistema aguarda o comando inicial. Os botões dos jogadores encontram-se desabilitados, os displays de 7 segmentos permanecem zerados (00) e a luz central indicativa de "jogo valendo" fica apagada.
+    \item \textbf{Estado Ativo (Contagem):} Acionado pelo pulso no botão mestre do apresentador. A luz central acende, os atuadores dos jogadores são destravados e o relógio inicia a contagem de tempo em segundos cravados, guiado pelo sinal de \textit{clock}.
+    \item \textbf{Estado de Intertravamento (Bloqueio):} No exato instante em que o primeiro jogador pressiona o seu botão, o sistema congela. O LED correspondente ao competidor mais rápido acende, a contagem de tempo é paralisada no display para verificação, e os botões dos demais competidores são fisicamente ignorados pelas portas lógicas até que o apresentador reinicie o ciclo.
+\end{itemize}
+
+Essa modelagem de estados garante que não haja margem para falhas humanas ou empates eletrônicos, justificando a arquitetura modular e o fluxo de sinais que serão apresentados a seguir.
+
+\subsection{Diagrama de Blocos e Fluxo de Dados}
+ \begin{figure}[H] \centering \includegraphics[width=0.6\textwidth]{diagrama.png} \caption{Diagrama de blocos e fluxo de dados do sistema.} \end{figure}
+
+O fluxo de dados do sistema foi mapeado garantindo a correta recepção, armazenamento e exibição dos estímulos, ocorrendo da seguinte maneira:
+\begin{itemize}
+    \item \textbf{Onde entra o sinal:} Através de 4 botões \textit{Push-button} em configuração \textit{Pull-Down} com resistores de 1k$\Omega$ para capturar os estímulos externos dos jogadores, e 1 botão em configuração \textit{Pull-Up} com resistor de 10k$\Omega$ atuando como o sinal de início e \textit{reset} do apresentador.
+    \item \textbf{Onde armazena:} A retenção da informação das batidas dos jogadores e a flag do estado atual do jogo (rodando ou parado) é realizada por um banco de memórias assíncronas compostas por CIs 74LS74 (Flip-Flops tipo D).
+    \item \textbf{Onde conta:} O sequenciamento numérico de tempo é gerenciado por dois CIs 74LS90 (Contadores de Década) interligados em cascata.
+    \item \textbf{Onde é exibido:} Os dados finais são enviados aos atuadores luminosos através de 2 decodificadores 74LS47 conectados a Displays de 7 Segmentos (Ânodo Comum), além de 5 LEDs de status para identificação (4 para os jogadores e 1 Luz Central).
+\end{itemize}
+\vspace{12cm}
+\section{Desenvolvimento}
+Nesta seção, é detalhada a etapa de projeto lógico e físico do circuito integrado. A arquitetura foi inteiramente desenvolvida e validada através da bancada virtual do software Proteus, garantindo que todas as restrições de temporização e conexões de portas lógicas funcionem em harmonia antes da transição para a montagem na \textit{protoboard}. A Figura \ref{fig:circuito_completo} apresenta o diagrama esquemático completo do sistema, ilustrando em baixo nível o intertravamento e o roteamento dos fios entre os componentes abordados no diagrama de blocos.
+\vspace{1cm}
+\begin{figure}[H] 
+    \centering 
+    \includegraphics[width=\textwidth]{esquematica.png} 
+    \caption{Esquema lógico do circuito completo desenvolvido e validado no Proteus, demonstrando todos os blocos interligados e as tags dos componentes.} 
+    \label{fig:circuito_completo}
+\end{figure}
+\vspace{2cm}
+\subsection{Esquemas Lógicos e Listagem de Componentes}
+A montagem do hardware requer atenção a detalhes de simulação *versus* mundo físico. No \textit{software} Proteus, os pinos de alimentação ($V_{CC}$ e $GND$) dos CIs lógicos da família 74LS ficam ocultos. Contudo, na montagem física na \textit{protoboard}, é mandatório interligar o pino 14 aos 5V e o pino 7 ao Terra (em CIs de 14 pinos) para o correto funcionamento das portas
+
+\subsection{Memória de Cálculo do CI 555}
+O CI 555 foi configurado no \textbf{Modo Astável} para atuar como gerador de \textit{clock} contínuo do relógio.
+Os valores nominais selecionados para os componentes passivos foram $R_1 = 10\text{k}\Omega$, $R_2 = 68\text{k}\Omega$ e $C = 10\mu\text{F}$.
+
+O Período total ($T$) foi calculado pela fórmula e resulta em aproximadamente $1.01\text{s}$:
+$$ T = 0.693 \cdot (R_1 + 2 \cdot R_2) \cdot C $$
+$$ T = 0.693 \cdot (10000 + 136000) \cdot 10 \times 10^{-6} \approx 1.01\text{s} $$
+
+A frequência teórica de oscilação ($F$) é dada por:
+$$ F = \frac{1.44}{(R_1 + 2 \cdot R_2) \cdot C} $$
+$$ F = \frac{1.44}{(10000 + 136000) \cdot 10 \times 10^{-6}} \approx 0.986\text{ Hz} $$
+
+\textbf{Análise do Duty Cycle e Tolerância:} A configuração escolhida gera um pulso quase perfeitamente simétrico. O sinal permanece $0.54\text{s}$ em nível ALTO e $0.47\text{s}$ em nível BAIXO, gerando um \textit{Duty Cycle} de $53.4\%$. Na prática da \textit{protoboard}, devido à tolerância de $5\%$ nos resistores de $1/4\text{W}$, essa frequência de $0.986\text{ Hz}$ pode variar levemente, mas mantém mais de $99\%$ de precisão visual para os propósitos de um cronômetro de um segundo.
+
+\subsection{Análise de Funcionamento Detalhada}
+
+\begin{figure}[H] \centering \includegraphics[width=0.8\textwidth]{standby.png} \caption{Sistema no estado de Standby: cronômetro zerado e luzes apagadas.} \end{figure}
+
+\subsubsection{Lógica Sequencial e Controle de Estado (Flip-Flops)}
+O circuito foi modelado sob o conceito de intertravamento lógico empregando memórias assíncronas. Os CIs 74LS74 armazenam a \textit{flag} de batida dos jogadores. O botão do mediador, fixado com um \textit{Pull-Up} forte de 10k$\Omega$, comanda a limpeza geral. Um destaque de projeto foi a re-adequação de um Flip-Flop para atuar de forma independente como um "Controlador de Estado" do jogo.
+
+\subsubsection{Sincronismo e Roteamento (Contadores Assíncronos)}
+Para gerenciar o sequenciamento numérico, foi utilizado o cascateamento de dois 74LS90. O pino de \textit{clock} do estágio de dezenas é alimentado pela saída final do estágio de unidades. A lógica de \textit{reset} foi implementada cruzando o sinal da Linha Mestre com uma inversora 74LS04, garantindo que o cronômetro comece a rodar assim que o apresentador liberar o seu botão.
+
+\subsubsection{Temporização Contínua e Injeção de Sinal (Oscilador Astável)}
+O coração dinâmico do relógio é o gerador de \textit{clock} implementado com o CI 555. Uma característica importante da arquitetura deste projeto é que o 555 opera ininterruptamente, gerando uma onda quadrada constante desde o momento em que o circuito é energizado. O controle de pausa e inicialização do cronômetro não é feito desligando a alimentação do temporizador, mas sim bloqueando a passagem do seu sinal através de portas AND (74LS08). Isso elimina atrasos de inicialização (\textit{start-up delay}) do capacitor de 10$\mu$F, garantindo que o tempo flua com precisão imediata no instante em que a porta é destrancada pelo Controle de Estado.
+
+\subsubsection{Decodificação e Interface Visual (BCD para 7-Segmentos)}
+O estágio final de processamento ocorre na tradução do sinal de máquina para uma interface humana legível. Os decodificadores 74LS47 recebem o código BCD (Binário Codificado em Decimal) de 4 bits dos contadores e interpretam as saídas, aterrando os segmentos apropriados dos Displays de 7 Segmentos (Ânodo Comum). Para garantir a integridade do circuito físico a longo prazo, especialmente durante o Estado de Intertravamento (quando um número fica aceso estaticamente por longos períodos), a saída dos decodificadores exige pontes com resistores limitadores de corrente de 330$\Omega$ antes de chegar aos atuadores visuais.
+
+\begin{figure}[H] \centering \includegraphics[width=0.8\textwidth]{running.png} \caption{Jogo em andamento: Luz central acesa e clock destravado.} \end{figure}
+
+\section{Conclusão}
+
+\subsection{Resultados da Simulação}
+Na bancada virtual do simulador Proteus, o circuito atendeu integralmente aos 100\% dos requisitos funcionais propostos. O sistema permaneceu estável nos estados de transição.
+
+\begin{figure}[H] \centering \includegraphics[width=0.8\textwidth]{vencedor.png} \caption{Intertravamento ativo: LED do jogador mais rápido acende e relógio congela.} \end{figure}
+
+\subsection{Dificuldades e Soluções (Sincronismo e Precisão Temporal)} 
+A principal dificuldade técnica enfrentada pela equipe residiu no dimensionamento matemático e prático do oscilador astável para cravar a base de tempo do cronômetro em exatos 1 segundo (1 Hz). Devido à limitação de valores nominais comerciais (série E12/E24) para resistores e à alta tolerância de fabricação típica dos capacitores eletrolíticos (frequentemente na margem de $\pm 20\%$), encontrar um arranjo perfeito na teoria que funcionasse sem desvios na prática exigiu diversas iterações. A combinação selecionada ($R_1 = 10\text{k}\Omega$, $R_2 = 68\text{k}\Omega$ e $C = 10\mu\text{F}$) representou o ponto de equilíbrio ideal, entregando um período teórico aceitável de 1,01s.
+
+A solução da equipe foi uma mudança arquitetônica. Ao invés de usar a saída da porta NOR na lógica combinacional em série com o relógio, o sinal da NOR foi roteado diretamente para o pino de \textit{Reset} do Flip-Flop de controle de estado (agindo como um \textit{Kill Switch}). Assim, o conflito elétrico foi evitado e o cronômetro trava perfeitamente.
+
+\subsection{Considerações Finais}
+A elaboração deste protótipo permitiu compreender a relevância da modularização em sistemas digitais. A incorporação de elementos de lógica sequencial, em substituição a abordagens exclusivamente combinacionais, contribuiu para aumentar a robustez e a previsibilidade do circuito. O projeto também destacou a necessidade de sincronizar e gerenciar adequadamente eventos assíncronos, assegurando a estabilidade operacional do sistema por meio de uma organização lógica bem estruturada.
+
+\end{document}

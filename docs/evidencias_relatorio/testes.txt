@@ -1,0 +1,63 @@
+test_autonomy_suspends_on_fault_and_pause_and_resets_after_tare (test_application.ApplicationTests.test_autonomy_suspends_on_fault_and_pause_and_resets_after_tare) ... ok
+test_duplicate_command_is_idempotent_and_payload_cannot_change (test_application.ApplicationTests.test_duplicate_command_is_idempotent_and_payload_cannot_change) ... ok
+test_event_deduplication_and_consumption_exclude_restocks (test_application.ApplicationTests.test_event_deduplication_and_consumption_exclude_restocks) ... ok
+test_fault_and_disconnection_states (test_application.ApplicationTests.test_fault_and_disconnection_states) ... ok
+test_http_commands_validate_input_and_return_ack (test_application.ApplicationTests.test_http_commands_validate_input_and_return_ack) ... 127.0.0.1 - - [13/Nov/2026 19:20:43] "POST /api/command HTTP/1.1" 409 -
+127.0.0.1 - - [13/Nov/2026 19:20:43] "POST /api/simulation HTTP/1.1" 400 -
+127.0.0.1 - - [13/Nov/2026 19:20:43] "POST /api/simulation HTTP/1.1" 400 -
+127.0.0.1 - - [13/Nov/2026 19:20:43] "POST /api/simulation HTTP/1.1" 400 -
+127.0.0.1 - - [13/Nov/2026 19:20:43] "POST /api/simulation HTTP/1.1" 400 -
+127.0.0.1 - - [13/Nov/2026 19:20:43] "POST /api/simulation HTTP/1.1" 400 -
+127.0.0.1 - - [13/Nov/2026 19:20:43] "GET /../../docs/stockWeight.md HTTP/1.1" 404 -
+ok
+test_http_serves_ui_and_reports_local_mode (test_application.ApplicationTests.test_http_serves_ui_and_reports_local_mode) ... ok
+test_persistent_history_and_settings_survive_restart (test_application.ApplicationTests.test_persistent_history_and_settings_survive_restart) ... ok
+test_pitch_example_does_not_change_live_state_or_database (test_application.ApplicationTests.test_pitch_example_does_not_change_live_state_or_database) ... ok
+test_exactly_24_observed_hours_are_required (test_autonomy.CalculationTests.test_exactly_24_observed_hours_are_required) ... ok
+test_forecast_uses_withdrawals_not_net_stock_change (test_autonomy.CalculationTests.test_forecast_uses_withdrawals_not_net_stock_change) ... ok
+test_gaps_are_not_zero_consumption_and_recovery_event_is_excluded (test_autonomy.CalculationTests.test_gaps_are_not_zero_consumption_and_recovery_event_is_excluded) ... ok
+test_no_consumption_needs_history_and_empty_stock_can_have_zero_days (test_autonomy.CalculationTests.test_no_consumption_needs_history_and_empty_stock_can_have_zero_days) ... ok
+test_overlapping_observation_intervals_do_not_double_count_time (test_autonomy.CalculationTests.test_overlapping_observation_intervals_do_not_double_count_time) ... ok
+test_pitch_example_uses_the_same_calculation (test_autonomy.CalculationTests.test_pitch_example_uses_the_same_calculation) ... ok
+test_rolling_seven_calendar_days_include_days_without_consumption (test_autonomy.CalculationTests.test_rolling_seven_calendar_days_include_days_without_consumption) ... ok
+test_unavailable_or_invalid_quantity_never_produces_forecast (test_autonomy.CalculationTests.test_unavailable_or_invalid_quantity_never_produces_forecast) ... ok
+test_container_handling_preserves_net_withdrawal_reference (test_autonomy.TrackerTests.test_container_handling_preserves_net_withdrawal_reference) ... ok
+test_forecast_after_a_full_day_and_expiration_after_seven_days (test_autonomy.TrackerTests.test_forecast_after_a_full_day_and_expiration_after_seven_days) ... ok
+test_invalid_sensor_breaks_coverage_until_a_stable_recovery (test_autonomy.TrackerTests.test_invalid_sensor_breaks_coverage_until_a_stable_recovery) ... ok
+test_long_telemetry_gap_does_not_count_missing_time_or_recovery_withdrawal (test_autonomy.TrackerTests.test_long_telemetry_gap_does_not_count_missing_time_or_recovery_withdrawal) ... ok
+test_measurement_change_restart_adjustment_and_lost_events_reset_reference (test_autonomy.TrackerTests.test_measurement_change_restart_adjustment_and_lost_events_reset_reference) ... ok
+test_other_topic_cannot_reuse_the_devices_observed_time (test_autonomy.TrackerTests.test_other_topic_cannot_reuse_the_devices_observed_time) ... ok
+test_persistence_preserves_known_time_and_excludes_backend_downtime (test_autonomy.TrackerTests.test_persistence_preserves_known_time_and_excludes_backend_downtime) ... ok
+test_repeated_telemetry_counts_one_withdrawal_and_minimum_preserves_history (test_autonomy.TrackerTests.test_repeated_telemetry_counts_one_withdrawal_and_minimum_preserves_history) ... ok
+test_duplicate_command_returns_original_ack_without_reapplying (test_engine.EngineTests.test_duplicate_command_returns_original_ack_without_reapplying) ... ok
+test_hysteresis_prevents_rounding_boundary_chatter (test_engine.EngineTests.test_hysteresis_prevents_rounding_boundary_chatter) ... ok
+test_invalid_parameters_and_unstable_tare_are_rejected (test_engine.EngineTests.test_invalid_parameters_and_unstable_tare_are_rejected) ... ok
+test_invalid_sensor_does_not_create_movements (test_engine.EngineTests.test_invalid_sensor_does_not_create_movements) ... ok
+test_manipulation_only_records_final_stable_stock (test_engine.EngineTests.test_manipulation_only_records_final_stable_stock) ... ok
+test_parameter_changes_are_adjustments (test_engine.EngineTests.test_parameter_changes_are_adjustments) ... ok
+test_reference_calibration_and_unit_from_sample (test_engine.EngineTests.test_reference_calibration_and_unit_from_sample) ... ok
+test_removed_container_preserves_baseline (test_engine.EngineTests.test_removed_container_preserves_baseline) ... ok
+test_small_calibration_factor_remains_positive_in_telemetry (test_engine.EngineTests.test_small_calibration_factor_remains_positive_in_telemetry) ... ok
+test_threshold_and_restock_clear_alert (test_engine.EngineTests.test_threshold_and_restock_clear_alert) ... ok
+test_waits_for_stability_and_separates_gross_tare_net (test_engine.EngineTests.test_waits_for_stability_and_separates_gross_tare_net) ... ok
+test_generated_namespace_is_persistent_and_can_be_shared (test_mqtt.ConfigTests.test_generated_namespace_is_persistent_and_can_be_shared) ... ok
+test_invalid_identifiers_and_endpoints_are_rejected (test_mqtt.ConfigTests.test_invalid_identifiers_and_endpoints_are_rejected) ... ok
+test_duplicate_command_and_rejected_parameter_preserve_state (test_mqtt.MqttTests.test_duplicate_command_and_rejected_parameter_preserve_state) ... ok
+test_duplicate_events_and_history_gaps (test_mqtt.MqttTests.test_duplicate_events_and_history_gaps) ... ok
+test_history_persists_without_replaying_device_configuration (test_mqtt.MqttTests.test_history_persists_without_replaying_device_configuration) ... ok
+test_last_will_marks_device_offline_without_changing_stock (test_mqtt.MqttTests.test_last_will_marks_device_offline_without_changing_stock) ... ok
+test_malformed_messages_cannot_change_database (test_mqtt.MqttTests.test_malformed_messages_cannot_change_database) ... ok
+test_mqtt_and_local_histories_are_separate_even_in_same_database (test_mqtt.MqttTests.test_mqtt_and_local_histories_are_separate_even_in_same_database) ... ok
+test_publish_error_is_reported_without_retry (test_mqtt.MqttTests.test_publish_error_is_reported_without_retry) ... ok
+test_real_engine_receives_tare_and_minimum_and_confirms_execution (test_mqtt.MqttTests.test_real_engine_receives_tare_and_minimum_and_confirms_execution) ... ok
+test_reconnect_needs_fresh_telemetry_and_old_boot_cannot_return (test_mqtt.MqttTests.test_reconnect_needs_fresh_telemetry_and_old_boot_cannot_return) ... ok
+test_requires_live_device_and_never_falls_back_to_simulator (test_mqtt.MqttTests.test_requires_live_device_and_never_falls_back_to_simulator) ... ok
+test_retained_and_out_of_order_telemetry_cannot_become_live (test_mqtt.MqttTests.test_retained_and_out_of_order_telemetry_cannot_become_live) ... ok
+test_timeout_does_not_report_success_or_replay_command (test_mqtt.MqttTests.test_timeout_does_not_report_success_or_replay_command) ... ok
+test_waits_without_holding_callback_lock (test_mqtt.MqttTests.test_waits_without_holding_callback_lock) ... ok
+test_wrong_session_ack_is_ignored (test_mqtt.MqttTests.test_wrong_session_ack_is_ignored) ... ok
+
+----------------------------------------------------------------------
+Ran 51 tests in 0.500s
+
+OK
