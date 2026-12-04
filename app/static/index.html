@@ -32,7 +32,7 @@
       <div class="preparation-body">
         <div class="material-picker"><div><label for="material-select">Material do recipiente</label><select id="material-select"><option value="">Carregando materiais…</option></select></div><button id="prepare-button" class="button outline" type="button" disabled>Preparar contagem</button></div>
         <details class="new-material admin-only"><summary>Cadastrar material</summary><form id="material-form" class="input-action"><label class="sr-only" for="material-name">Nome do material</label><input id="material-name" name="name" type="text" maxlength="80" placeholder="Ex.: Prego ou Parafuso M4" required><button class="button outline" type="submit">Cadastrar</button></form></details>
-        <div class="workflow-actions"><div><p id="workflow-message" role="status">Selecione o material, tare o recipiente e pese uma amostra conhecida.</p><p id="preparation-note" class="small muted">Durante a preparação, as mudanças de peso não entram no histórico. Coloque o lote completo antes de iniciar.</p></div><button id="start-button" class="button dark" type="button" disabled>Iniciar monitoramento</button></div>
+        <div class="workflow-actions"><div><p id="workflow-message" role="status">Selecione o material, tare o recipiente e pese uma amostra conhecida.</p><p id="preparation-note" class="small muted" hidden></p></div><button id="start-button" class="button dark" type="button" disabled>Iniciar monitoramento</button></div>
       </div>
     </section>
 
@@ -48,14 +48,15 @@
           <div><span>Tara</span><strong id="tare">—</strong></div>
           <div><span>Peso por peça</span><strong id="unit-label">5,00 g</strong></div>
         </div>
-        <div class="stock-bottom"><span id="stability">Leitura não disponível</span></div>
+        <div class="stock-bottom"><span>Mínimo: <strong id="minimum-label">50 peças</strong></span><span id="stability">Leitura não disponível</span></div>
+        <meter id="stock-meter" class="sr-only" min="0" max="200" value="0" aria-label="Estoque em relação ao mínimo"></meter>
         <p id="stock-hint" class="card-footnote">A quantidade estimada aparecerá conforme as leituras forem recebidas.</p>
       </article>
     </section>
 
     <div class="work-grid">
       <section class="simulation-card admin-only" aria-labelledby="simulation-title">
-        <div class="section-title"><div><h2 id="simulation-title">Entrada de peso</h2><p id="source-eyebrow" class="section-subtitle">Simulador local</p></div><span class="led-label"><span id="virtual-led" class="led" aria-label="LED de alerta desligado"></span>LED de alerta</span></div>
+        <div class="section-title"><div><h2 id="simulation-title">Entrada de peso</h2><p id="source-eyebrow" class="section-subtitle">Simulador local</p></div><span class="led-label"><span id="virtual-led" class="led" aria-label="LED azul de alerta desligado"></span>LED azul de alerta</span></div>
         <div id="local-controls">
           <p class="muted small source-intro">Informe o peso total, incluindo o recipiente.</p>
           <form id="mass-form" class="mass-form"><label for="mass">Massa total sobre a balança</label><div class="input-action"><div class="input-unit"><input id="mass" name="mass" type="number" min="0" max="5000" step="1" value="100" required><span>g</span></div><button type="submit" class="button dark">Aplicar</button></div></form>
@@ -75,6 +76,7 @@
         <div class="tare-row"><div><strong>Tara</strong><p class="small muted">Recipiente vazio</p></div><div class="tare-actions"><button id="tare-button" type="button" class="button outline" disabled>Tarar balança</button><button id="reset-tare-button" type="button" class="button outline" disabled>Resetar tara</button></div></div>
         <div class="settings-fields">
           <form id="unit-form"><label for="unit">Massa unitária <span>(g)</span></label><div class="input-action"><input id="unit" name="unit" type="number" min="0.01" max="5000" step="any" placeholder="Por amostra" required><button type="submit" class="button small-button" data-preparation-control>Salvar</button></div></form>
+          <form id="minimum-form"><label for="minimum">Estoque mínimo <span>(peças)</span></label><div class="input-action"><input id="minimum" name="minimum" type="number" min="0" max="1000000" step="1" value="50" required><button type="submit" class="button small-button" data-command-control>Salvar</button></div></form>
         </div>
         <div class="sample-section"><h3>Peso por amostra</h3><p class="small muted">Coloque peças conhecidas e informe a quantidade.</p><form id="sample-form"><label for="sample-count">Peças na amostra</label><div class="input-action"><input id="sample-count" type="number" min="1" max="1000000" step="1" value="10" required><button type="submit" class="button outline" data-stable-control>Aprender peso</button></div></form></div>
           <details><summary>Calibrar balança</summary><p class="small muted">Use uma massa conhecida sobre o recipiente tarado.</p><form id="calibration-form"><label for="reference">Massa conhecida <span>(g)</span></label><div class="input-action"><input id="reference" type="number" min="0.01" max="5000" step="any" value="500" required><button type="submit" class="button outline" data-stable-control>Calibrar</button></div></form><div class="calibration-actions"><p id="calibration-status" class="small muted">Escala nominal.</p><button id="reset-calibration-button" type="button" class="button outline" data-preparation-control>Resetar calibração</button></div></details>
@@ -86,7 +88,7 @@
       <div class="table-scroll"><table><thead><tr><th>Data e hora</th><th>Material</th><th>Movimentação</th><th>Variação</th><th>Estoque resultante</th></tr></thead><tbody id="events"><tr><td colspan="5" class="empty">O histórico começa ao iniciar o monitoramento.</td></tr></tbody></table></div>
       <div class="history-footer"><span>Até 100 eventos recentes · horários locais</span><span>Ajustes de medição não entram no histórico de movimentações.</span></div>
       <details class="chart-disclosure"><summary>Gráfico das últimas leituras</summary>
-        <div class="chart-key"><span class="chart-line">Quantidade</span></div>
+        <div class="chart-key"><span class="chart-line">Quantidade</span><span class="chart-limit">Estoque mínimo</span></div>
         <div class="chart-container"><canvas id="stock-chart" role="img" aria-label="Gráfico das quantidades estáveis nos últimos dois minutos"></canvas><p id="chart-empty" class="muted small">O gráfico aparece após as primeiras leituras estáveis.</p></div>
       </details>
     </section>

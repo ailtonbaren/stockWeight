@@ -10,7 +10,7 @@
 #define STOCKWEIGHT_MQTT 1
 #endif
 #ifndef SW_MQTT_HOST
-#define SW_MQTT_HOST "test.mosquitto.org"
+#define SW_MQTT_HOST "10.94.139.101"
 #endif
 #ifndef SW_MQTT_PORT
 #define SW_MQTT_PORT 1883
@@ -22,10 +22,10 @@
 #define SW_DEVICE_ID "stockweight-wokwi-01"
 #endif
 #ifndef SW_WIFI_SSID
-#define SW_WIFI_SSID "JUNINHO 2.4"
+#define SW_WIFI_SSID "redminote12net"
 #endif
 #ifndef SW_WIFI_PASSWORD
-#define SW_WIFI_PASSWORD "ab301004"
+#define SW_WIFI_PASSWORD "manjarokde"
 #endif
 
 // Firmware principal do StockWeight.
@@ -45,7 +45,7 @@ constexpr const char* kDeviceId = "stockweight-wokwi-01";
 // Definição dos pinos utilizados no protótipo simulado.
 // GPIO34 pertence ao ADC1 e continua disponível durante o uso do Wi-Fi.
 constexpr int kMassPin = 34;   // Entrada analógica da massa simulada.
-constexpr int kAlertPin = 26;  // LED vermelho de alerta de estoque baixo.
+constexpr int kAlertPin = 2;  // LED integrado (builtin) do ESP32.
 constexpr int kFaultPin = 27;  // Botão que simula uma falha de leitura.
 #if STOCKWEIGHT_PHYSICAL
 constexpr uint32_t kSamplePeriodMs = 1000;  // O HX711 de 10 Hz precisa de tempo entre leituras.

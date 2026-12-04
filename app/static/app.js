@@ -62,10 +62,11 @@ async function sendCommand(command, value, extra = {}) {
     // Reflect the acknowledged configuration, including a unit derived from a sample.
     if (command === "sample_unit") $("unit").dataset.dirty = "false";
     if (command === "unit") $("unit").dataset.dirty = "false";
+    if (command === "minimum") $("minimum").dataset.dirty = "false";
     if (command === "prepare") {
       chosenMaterial = null;
       historyMaterial = "";
-      $("unit").dataset.dirty = "false";
+      $("unit").dataset.dirty = $("minimum").dataset.dirty = "false";
     }
     await refresh();
   } catch (error) {
@@ -108,7 +109,7 @@ function render(data) {
   $("history-warning").hidden = !data.history_warning;
   $("history-warning").textContent = data.history_warning || "";
   $("mode-title").textContent = mqttMode ? "ESP32 via MQTT." : "Modo de teste local.";
-  $("mode-description").textContent = mqttMode ? "As leituras vêm do ESP32 no Wokwi. Aguarde a confirmação ao enviar comandos." : "Os dados são simulados neste computador. Use os controles de massa para testar.";
+  $("mode-description").textContent = mqttMode ? "Leituras recebidas do ESP32." : "Os dados são simulados neste computador. Use os controles de massa para testar.";
   $("mode-tag").textContent = mqttMode ? (data.mqtt_connected ? "Broker conectado" : "Aguardando broker") : "Teste sem broker";
   $("local-controls").hidden = mqttMode;
   $("mqtt-controls").hidden = !mqttMode;
@@ -149,25 +150,30 @@ function render(data) {
     $("stock-status").className = `pill ${style}`;
     $("stock-hint").textContent = hint;
     $("stability").textContent = online ? "Leitura recebida" : "Leitura não disponível";
+    $("minimum-label").textContent = `${format(settings.minimum)} peças`;
     $("unit-label").textContent = flow.unit_ready ? `${format(settings.unit_g, 3)} g` : "A definir";
     $("net").textContent = online ? format(reading.net_g, 1) : "—";
     $("gross").textContent = online ? gram(reading.gross_g) : "—";
     $("tare").textContent = gram(reading.tare_g);
+    $("stock-meter").max = Math.max(settings.minimum * 2, quantity || 0, 1);
+    $("stock-meter").value = quantity || 0;
     $("virtual-led").classList.toggle("on", online && reading.alert === true);
-    $("virtual-led").setAttribute("aria-label", online && reading.alert ? "LED de alerta aceso" : "LED de alerta desligado");
+    $("virtual-led").setAttribute("aria-label", online && reading.alert ? "LED azul de alerta aceso" : "LED azul de alerta desligado");
     inputValue("unit", flow.material.unit_g == null ? "" : Number(flow.material.unit_g.toFixed(6)));
+    inputValue("minimum", settings.minimum);
     $("calibration-status").textContent = settings.calibrated ? "Escala calibrada com massa de referência." : "Escala nominal, sem calibração de referência.";
   } else {
-    for (const id of ["quantity", "net", "gross", "tare", "unit-label"]) $(id).textContent = "—";
+    for (const id of ["quantity", "net", "gross", "tare", "unit-label", "minimum-label"]) $(id).textContent = "—";
     $("stock-status").textContent = "Aguardando leitura";
     $("stock-status").className = "pill neutral";
     $("stability").textContent = "Leitura não disponível";
-    $("stock-hint").textContent = mqttMode ? "Inicie a simulação no Wokwi e aguarde uma leitura recente." : "Aguarde uma leitura estável para confirmar o estoque.";
+    $("stock-hint").textContent = mqttMode ? "Aguarde uma leitura recente do ESP32." : "Aguarde uma leitura estável para confirmar o estoque.";
+    $("stock-meter").value = 0;
     $("virtual-led").classList.remove("on");
-    $("virtual-led").setAttribute("aria-label", "LED sem leitura disponível");
+    $("virtual-led").setAttribute("aria-label", "LED azul sem leitura disponível");
   }
   renderHistory(data.events);
-  drawChart(data.readings);
+  drawChart(data.readings, reading?.settings.minimum || 0);
   controls();
 }
 
@@ -238,7 +244,7 @@ $("admin-toggle").addEventListener("click", () => {
 });
 updateAdminView();
 
-function drawChart(readings) {
+function drawChart(readings, minimum) {
   const canvas = $("stock-chart");
   const rectangle = canvas.getBoundingClientRect();
   const width = rectangle.width, height = rectangle.height;
@@ -253,7 +259,7 @@ function drawChart(readings) {
   const stable = readings.filter((point) => point.stable && point.quantity != null);
   $("chart-empty").hidden = stable.length < 2;
   const left = 40, right = width - 16, top = 12, bottom = height - 24;
-  const maximum = Math.max(20, Math.ceil(Math.max(...stable.map((p) => p.quantity), 0) / 20) * 20);
+  const maximum = Math.max(20, Math.ceil(Math.max(minimum, ...stable.map((p) => p.quantity), 0) / 20) * 20);
   const y = (value) => bottom - value / maximum * (bottom - top);
   context.font = "11px system-ui";
   for (let step = 0; step <= 2; step++) {
@@ -266,7 +272,9 @@ function drawChart(readings) {
   const firstTime = Date.parse(readings[0].received_at);
   const duration = Math.max(1000, Date.parse(readings.at(-1).received_at) - firstTime);
   const x = (point) => left + (Date.parse(point.received_at) - firstTime) / duration * (right - left);
-  context.strokeStyle = colors.getPropertyValue("--chart-line").trim(); context.lineWidth = 2;
+  context.setLineDash([4, 4]); context.strokeStyle = colors.getPropertyValue("--chart-limit").trim();
+  context.beginPath(); context.moveTo(left, y(minimum)); context.lineTo(right, y(minimum)); context.stroke();
+  context.setLineDash([]); context.strokeStyle = colors.getPropertyValue("--chart-line").trim(); context.lineWidth = 2;
   context.beginPath();
   let drawing = false;
   for (const point of readings) {
@@ -280,7 +288,7 @@ function drawChart(readings) {
   context.fillText(time(readings[0].received_at), left, height - 3);
   const lastLabel = time(readings.at(-1).received_at);
   context.fillText(lastLabel, right - context.measureText(lastLabel).width, height - 3);
-  canvas.setAttribute("aria-label", `Histórico recente. Última quantidade estável: ${stable.at(-1).quantity} peças.`);
+  canvas.setAttribute("aria-label", `Histórico recente. Última quantidade estável: ${stable.at(-1).quantity} peças. Estoque mínimo: ${minimum} peças.`);
 }
 
 async function refresh() {
@@ -356,13 +364,15 @@ $("material-form").addEventListener("submit", async (event) => {
 });
 for (const [form, input, command] of [
   ["unit-form", "unit", "unit"],
+  ["minimum-form", "minimum", "minimum"],
   ["sample-form", "sample-count", "sample_unit"], ["calibration-form", "reference", "calibrate"],
 ]) {
   $(form).addEventListener("submit", (event) => { event.preventDefault(); sendCommand(command, Number($(input).value)); });
 }
 $("unit").addEventListener("input", () => { $("unit").dataset.dirty = "true"; });
-window.addEventListener("themechange", () => current && drawChart(current.readings));
-window.addEventListener("resize", () => current && drawChart(current.readings));
+$("minimum").addEventListener("input", () => { $("minimum").dataset.dirty = "true"; });
+window.addEventListener("themechange", () => current && drawChart(current.readings, current.telemetry?.settings.minimum || 0));
+window.addEventListener("resize", () => current && drawChart(current.readings, current.telemetry?.settings.minimum || 0));
 (async function poll() {
   await refresh();
   setTimeout(poll, 500);
